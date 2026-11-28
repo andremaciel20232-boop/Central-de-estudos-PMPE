@@ -216,7 +216,7 @@
     /* árvore do Edital */
     .edt-lista { display: grid; gap: 8px; }
     .edt-caixa { border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); overflow: hidden; }
-    .edt-linha { display: grid; grid-template-columns: 44px 30px minmax(0,1fr) auto auto; gap: 0 6px; align-items: center; padding: 0 4px 0 0; min-height: 44px; }
+    .edt-linha { display: grid; grid-template-columns: 44px 30px minmax(0,1fr) auto auto auto; gap: 0 6px; align-items: center; padding: 0 4px 0 0; min-height: 44px; }
     .edt-filhos { border-top: 1px solid var(--border-color); padding: 4px 6px 6px; display: grid; gap: 2px; }
     .edt-filhos .edt-linha { border-radius: 10px; }
     .edt-filhos .edt-aninhado { border-top: 0; border-left: 2px solid var(--border-color); margin-left: 22px; padding: 0 0 0 4px; }
@@ -247,6 +247,7 @@
     .sel-det { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); margin-top: 1px; } .sel-det i { font-size: 10px; margin: 0 2px 0 0; } .sel-det i + i, .sel-det span + span { margin-left: 8px; }
     .edt-tempo { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .edt-anel { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 700; color: var(--text-secondary); }
+    .edt-linha > .edt-dir { grid-column: 4; } .edt-linha > .fav-bt { grid-column: 5; } .edt-linha > .edt-mais { grid-column: 6; }
     .edt-mais { width: 44px; height: 44px; border-radius: 12px; color: var(--text-secondary); background: none; border: 0; cursor: pointer; display: grid; place-items: center; }
     .edt-mais:hover { background: var(--bg-hover); color: var(--text-primary); }
     .edt-classificar { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-size: 11px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
@@ -418,6 +419,24 @@
     .cr-add { justify-self: start; }
     .cr-est { font-weight: 800; color: var(--ms-feito-t); margin-right: 4px; } .cr-plan, .cr-orig { display: block; font-size: 12px; color: var(--text-secondary); } .cr-plan { margin-top: 2px; }
     .cr-rod { flex: 1 1 100%; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); } .cr-rod > summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; font-size: 13px; color: var(--text-secondary); } .cr-rod > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; } .cr-rod ul { margin: 0; padding: 4px 14px 12px 30px; font-size: 13px; color: var(--text-secondary); display: grid; gap: 4px; } .cr-rod li b { color: var(--text-primary); }
+    /* favoritos */
+    .fav-bt { min-height: 32px; min-width: 32px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; flex: none; white-space: nowrap; }
+    .fav-bt .fav-ic { font-size: 15px; line-height: 1; filter: grayscale(1) opacity(.6); } .fav-bt.on { color: var(--text-primary); border-color: var(--estrela); background: var(--estrela-fundo); } .fav-bt.on .fav-ic { filter: none; }
+    .fav-bt:hover { background: var(--bg-hover); } .fav-bt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    @media (max-width: 767px) { .fav-bt .fav-t { display: none; } .fav-bt { min-height: 44px; min-width: 44px; } .edt-linha > .fav-bt { padding: 0; } }
+    .cr-bl-a .fav-bt { min-height: 44px; }
+    .fv-pasta { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; } .fv-pasta > summary { min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; cursor: pointer; font-weight: 800; font-size: 15px; list-style: none; } .fv-pasta > summary::-webkit-details-marker { display: none; }
+    .fv-pasta > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; } .fv-pasta > summary .fv-n { margin-left: auto; font-size: 12px; font-weight: 800; border: 1.5px solid var(--border-color); border-radius: 99px; padding: 2px 10px; color: var(--text-secondary); }
+    .fv-pasta[open] > summary { border-bottom: 1px solid var(--border-color); } .fv-lista { display: grid; gap: 10px; padding: 12px; }
+    .fv-vazio { font-size: 13px; color: var(--text-secondary); margin: 0; padding: 12px 16px; }
+    .fv-it { border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); padding: 12px; display: grid; gap: 8px; min-width: 0; }
+    .fv-top { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; } .fv-id { flex: 1 1 220px; min-width: 0; margin: 0; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; } .fv-id .fv-num { color: var(--estrela); font-weight: 800; }
+    .fv-bts { display: flex; gap: 4px; flex-wrap: wrap; } .fv-bts .ms-bt { min-height: 44px; }
+    .fv-obs { width: 100%; min-height: 84px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-primary); padding: 10px 12px; font-size: 14px; resize: vertical; font-family: inherit; } .fv-obs:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .fv-lbl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+    .fv-ag > summary { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; font-size: 13px; padding: 0 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); list-style: none; } .fv-ag > summary::-webkit-details-marker { display: none; }
+    .fv-ag-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 8px; } .fv-ag-f label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13.5px; } .fv-ag-f input[type=radio] { width: 20px; height: 20px; accent-color: #10b981; }
+    .fv-rev { font-size: 12.5px; color: var(--text-secondary); margin: 0; }
     .cr-hist { display: flex; gap: 8px; flex-wrap: wrap; } .cr-hist span { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); font-size: 13px; color: var(--text-secondary); } .cr-hist b { color: var(--text-primary); }
     /* Fase 2: tópico sugerido e previsão no seu ritmo */
     .cr-sug { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--ms-acento-t); margin-right: 4px; white-space: nowrap; }
@@ -604,9 +623,9 @@
     @media (min-width: 768px) { .mais-movel { display: none !important; } }
     /* ---------- Barra lateral: L2 no computador (ícones em blocos, grupos e contadores) ---------- */
     :root { --li-painel: #34d399; --lb-painel: rgba(16,185,129,.16); --li-cron: #34d399; --lb-cron: rgba(16,185,129,.16); --li-azul: #60a5fa; --lb-azul: rgba(96,165,250,.16);
-            --li-rev: #fbbf24; --lb-rev: rgba(251,191,36,.16); --li-erros: #fb7185; --lb-erros: rgba(251,113,133,.16); }
+            --li-rev: #fbbf24; --lb-rev: rgba(251,191,36,.16); --li-erros: #fb7185; --lb-erros: rgba(251,113,133,.16); --li-fav: #fbbf24; --lb-fav: rgba(251,191,36,.16); }
     body.light-mode { --li-painel: #047857; --lb-painel: rgba(5,150,105,.12); --li-cron: #047857; --lb-cron: rgba(5,150,105,.12); --li-azul: #1d4ed8; --lb-azul: rgba(37,99,235,.10);
-            --li-rev: #92400e; --lb-rev: rgba(217,119,6,.12); --li-erros: #be123c; --lb-erros: rgba(225,29,72,.10); }
+            --li-rev: #92400e; --lb-rev: rgba(217,119,6,.12); --li-erros: #be123c; --lb-erros: rgba(225,29,72,.10); --li-fav: #92400e; --lb-fav: rgba(217,119,6,.12); }
     .lat-nav { padding: 14px; display: grid; gap: 2px; align-content: start; }
     .lat-grp { display: grid; gap: 4px; }
     .lat-grt { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); padding: 10px 10px 4px; }
@@ -675,10 +694,11 @@
       #main-content .grid > *, #main-content section { min-width: 0; }
       #main-content .overflow-x-auto { position: relative; }   /* o .sr-only da tabela não escapa do recorte */
       #cron-dias button.w-7 { width: 44px; height: 44px; } #cron-dias input, #cron-dias select { min-height: 44px; }
-      .edt-linha, .edt-grupo > .edt-linha { grid-template-columns: 44px 28px minmax(0,1fr) 44px; column-gap: 6px; row-gap: 0; }
-      .edt-linha > .edt-mais { grid-column: 4; grid-row: 1; justify-self: end; }
+      .edt-linha, .edt-grupo > .edt-linha { grid-template-columns: 44px 28px minmax(0,1fr) 44px 44px; column-gap: 6px; row-gap: 0; }
+      .edt-linha > .fav-bt { grid-column: 4; grid-row: 1; justify-self: end; }
+      .edt-linha > .edt-mais { grid-column: 5; grid-row: 1; justify-self: end; }
       .edt-lista:not(.edt-classificando) .edt-dir { display: none; }
-      .edt-classificando .edt-dir { grid-column: 3 / 5; grid-row: 2; justify-self: start; padding: 0 0 6px; }
+      .edt-classificando .edt-dir { grid-column: 3 / 6; grid-row: 2; justify-self: start; padding: 0 0 6px; }
       .edt-classificando .edt-ghost { opacity: .7; }
       /* alvos de 44 px reais; as margens negativas mantêm a linha compacta */
       .edt-estrela::after, .edt-peso:not(span)::after { content: none; }
@@ -946,6 +966,7 @@
         <span class="lat-grt" id="lat-g2">Acompanhamento</span>
         <button type="button" onclick="navigate('revisoes')" id="nav-revisoes" class="lat-it" style="--li:var(--li-rev);--lb:var(--lb-rev)"><span class="lat-ic" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span class="lat-nm"><span class="nav-longo">Pendências e Revisões</span><span class="nav-curto">Revisões</span></span><span class="lat-cont" id="lat-cont-revisoes" hidden></span></button>
         <button type="button" onclick="navigate('erros')" id="nav-erros" class="lat-it" style="--li:var(--li-erros);--lb:var(--lb-erros)"><span class="lat-ic" aria-hidden="true"><i class="fa-solid fa-book-bookmark"></i></span><span class="lat-nm"><span class="nav-longo">Caderno de Erros</span><span class="nav-curto">Erros</span></span></button>
+        <button type="button" onclick="navigate('favoritos')" id="nav-favoritos" class="lat-it" style="--li:var(--li-fav);--lb:var(--lb-fav)"><span class="lat-ic" aria-hidden="true"><span style="font-size:16px;line-height:1">🏅</span></span><span class="lat-nm"><span class="nav-longo">Caderno de Favoritos</span><span class="nav-curto">Favoritos</span></span></button>
         <button type="button" onclick="navigate('historico')" id="nav-historico" class="lat-it" style="--li:var(--li-azul);--lb:var(--lb-azul)"><span class="lat-ic" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span><span class="lat-nm"><span class="nav-longo">Histórico</span><span class="nav-curto">Histórico</span></span></button>
       </div>
     </nav>
@@ -1133,6 +1154,15 @@
         <div id="rev-lista" class="rv-fila"></div>
       </div>
 
+      <!-- ================= CADERNO DE FAVORITOS ================= -->
+      <div id="view-favoritos" class="hidden max-w-6xl mx-auto space-y-5">
+        <header>
+          <h2 class="text-2xl font-bold mb-1"><span aria-hidden="true">🏅</span> Caderno de Favoritos</h2>
+          <p class="text-sec text-sm" id="fav-sub">Tópicos do edital que você favoritou, em uma pasta por disciplina. Aqui não há conta, nota nem ciclo: é só para anotar e revisar.</p>
+        </header>
+        <div id="fav-corpo" class="space-y-3 pb-16"></div>
+      </div>
+
       <!-- ================= CADERNO DE ERROS ================= -->
       <div id="view-erros" class="hidden max-w-6xl mx-auto">
         <div id="erros-vitrine">
@@ -1279,6 +1309,7 @@
       <div class="mais-alca" aria-hidden="true"></div>
       <span class="lat-grt" id="mais-g">Acompanhamento</span>
       <button type="button" class="mais-lk" data-tela="erros" onclick="irPeloMais('erros')" style="--li:var(--li-erros);--lb:var(--lb-erros)"><span class="lat-ic" aria-hidden="true"><i class="fa-solid fa-book-bookmark"></i></span> Caderno de Erros</button>
+      <button type="button" class="mais-lk" data-tela="favoritos" onclick="irPeloMais('favoritos')" style="--li:var(--li-fav);--lb:var(--lb-fav)"><span class="lat-ic" aria-hidden="true"><span style="font-size:15px;line-height:1">🏅</span></span> Caderno de Favoritos</button>
       <button type="button" class="mais-lk" data-tela="historico" onclick="irPeloMais('historico')" style="--li:var(--li-azul);--lb:var(--lb-azul)"><span class="lat-ic" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span> Histórico</button>
       <div class="mais-duo">
         <button type="button" class="mais-lk mais-bt" onclick="fecharMaisMovel(); abrirModalBackup()"><i class="fa-solid fa-shield-halved text-brand" aria-hidden="true"></i> Backup &amp; Segurança</button>
@@ -2083,6 +2114,7 @@
   let cadernoErros = [];
   let cronograma = { dias: [], diaAtual: 0, rodada: 1, historico: [] };
   let preferencias = { duracaoPadrao: 50 };
+  let favoritos = [];        // [{ id, discId, nodeId, obs, criadoEm }]: Caderno de Favoritos (não entra em nenhuma conta)
   let expandedNodes = new Set();
 
   function normalizarRevisao(r) {
@@ -2092,7 +2124,8 @@
       status: r.status || 'programada', tipo: r.tipo || 'Revisão',
       concluidaEm: r.concluidaEm || null,
       // pendência de sessão parcial (Etapa 3): { sessaoId, planejadoMin, estudadoMin, faltamMin, data }
-      ...(r.pendencia ? { pendencia: r.pendencia } : {})
+      ...(r.pendencia ? { pendencia: r.pendencia } : {}),
+      ...(r.fav ? { fav: r.fav } : {})   // 'flashcards' | 'questoes': revisão agendada a partir do Caderno de Favoritos
     };
   }
   function aplicarEstado(p) {
@@ -2112,6 +2145,7 @@
     cadernoErros = p.cadernoErros || [];
     cronograma = p.cronograma || { dias: [], diaAtual: 0, rodada: 1, historico: [] };
     preferencias = Object.assign({ duracaoPadrao: 50 }, p.preferencias || {});
+    favoritos = Array.isArray(p.favoritos) ? p.favoritos : [];
     versaoDados = Number(p.versaoDados) || 1;
     migracaoEtapa3 = p.migracaoEtapa3 || null;
     if (versaoDados >= VERSAO_DADOS) recalcularTemposDosRegistros();
@@ -2120,7 +2154,7 @@
     return {
       dados: meusDados, revisoes: minhasRevisoes, registrosEstudo, historicoDiario,
       lembretes, planoDia, cadernoErros, cronograma, preferencias,
-      versaoDados, ...(migracaoEtapa3 ? { migracaoEtapa3 } : {})
+      versaoDados, ...(migracaoEtapa3 ? { migracaoEtapa3 } : {}), ...(favoritos.length ? { favoritos } : {})
     };
   }
 
@@ -2244,7 +2278,7 @@
   // =====================================================================
   // 6. NAVEGAÇÃO E ATUALIZAÇÃO
   // =====================================================================
-  const TELAS = ['dashboard', 'edital', 'cronograma', 'revisoes', 'erros', 'historico'];
+  const TELAS = ['dashboard', 'edital', 'cronograma', 'revisoes', 'erros', 'favoritos', 'historico'];
   function navigate(tela) {
     if (!liberarEdicaoErro()) return;
     fecharPainelMarcas(false);
@@ -2259,10 +2293,11 @@
     document.getElementById(`nav-${tela}`).setAttribute('aria-current', 'page');
     atualizarContadoresNav();
     document.querySelectorAll('#barra-inferior .bn-it').forEach(b => {
-      const ativoBn = b.dataset.tela === tela || (b.dataset.tela === 'mais' && (tela === 'erros' || tela === 'historico'));
+      const ativoBn = b.dataset.tela === tela || (b.dataset.tela === 'mais' && (tela === 'erros' || tela === 'favoritos' || tela === 'historico'));
       if (ativoBn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     if (tela === 'erros') voltarVitrineErros();
+    if (tela === 'favoritos') renderizarFavoritos();
     if (tela === 'cronograma') { cronEditando = false; cronAbertos.clear(); mostrarCronogramaPrincipal(); renderizarCronograma(); }
     if (tela === 'revisoes') renderizarRevisoes();
     if (tela === 'historico') { popularFiltrosHist(); renderizarHistorico(); }
@@ -2310,6 +2345,7 @@
     if (visivel('view-cronograma')) { renderizarCronograma(); renderizarMontarCiclo(); }
     if (visivel('view-revisoes')) renderizarRevisoes();
     if (visivel('view-historico')) renderizarHistorico();
+    if (visivel('view-favoritos')) renderizarFavoritos();
     atualizarDisplayCronometro();   // anel do dia no cronômetro zerado
     atualizarSeletores();           // estrela e peso nos gatilhos dos seletores
   }
@@ -2837,6 +2873,7 @@
       + '</span>';
     // à direita ficam só os atalhos que ainda não foram marcados (aparecem ao passar o mouse ou em "Classificar") e o menu "⋯"
     const lado = `<span class="edt-dir">${node.aocp ? '' : estrelaBtnHTML(discId, node)}${node.peso ? '' : pesoBtnHTML(discId, node)}</span>`
+      + favBtnHTML(discId, node.id)
       + `<button type="button" class="edt-mais" onclick="abrirMenuTopico(event, '${discId}', '${node.id}')" aria-haspopup="menu" aria-label="Mais opções do tópico" title="Mais opções"><i class="fa-solid fa-ellipsis"></i></button>`;
     const numTxt = `<span class="edt-num">${num ? esc(num) + '.' : ''}</span>`;
     const classes = `edt-linha edt-n${nivel >= 2 ? 2 : 1}${feito ? ' edt-feito' : ''}${emFoco ? ' edt-foco' : ''}`;
@@ -3219,7 +3256,7 @@
     return `<div class="cr-bl ses-cron ${parcial ? 'parcial sessao-parcial' : s.feita ? 'feito sessao-concluida' : ''} ${prox ? 'prox' : ''}">
         <label class="cr-ck chk-toque"><input type="checkbox" ${s.feita ? 'checked' : ''} onchange="alternarSessao(${i}, ${s.id})" aria-label="${v.ses === 'bloco' ? 'Bloco' : 'Sessão'} feito: ${nomeD}"></label>
         <div class="cr-bl-c"><span class="cr-bl-d">${nomeD}</span><span class="cr-bl-t">${topico}</span><span class="cr-bl-m">${tags}${marcas}${cronEditando ? '' : `<span class="cr-bl-min">${s.min} min</span>`}</span></div>
-        <div class="cr-bl-a${cronEditando ? '' : ' lado'}">${acao}</div></div>`;
+        <div class="cr-bl-a${cronEditando ? '' : ' lado'}">${nd && !cronEditando ? favBtnHTML(s.disc, nd.id) : ''}${acao}</div></div>`;
   }
   function diaHTML(dia, i) {
     const v = vocabCron(), atual = i === cronograma.diaAtual, feito = diaCompleto(dia), aberto = cronAberto(dia, i);
@@ -3290,6 +3327,84 @@
         <div><span>Seu ritmo</span><span class="bb"><i style="--c:${ruim ? 'var(--mc-ruim-bd)' : 'var(--brand)'};width:${Math.round(P.ritmo / mx * 100)}%"></i></span><b>${fm(P.ritmo)}</b></div>
         <div><span>Plano</span><span class="bb"><i style="--c:var(--pf-borda);width:${Math.round(P.planoDia / mx * 100)}%"></i></span><b>${fm(P.planoDia)}</b></div></div>
       <div class="mc-aviso ${P.estado === 'ritmo' ? '' : P.estado}" role="status">${msg}</div>`;
+  }
+  // =====================================================================
+  // Caderno de Favoritos: favoritar tópicos do edital, anotar e agendar revisão.
+  // Não entra em ciclo, cronograma, alerta nem em nenhuma métrica. Só a revisão agendada aparece em Pendências e Revisões.
+  // =====================================================================
+  const favoritoDe = (discId, nodeId) => favoritos.find(f => f.discId === discId && String(f.nodeId) === String(nodeId));
+  const favPorId = id => favoritos.find(f => String(f.id) === String(id));
+  function favBtnHTML(discId, nodeId) {
+    const on = !!favoritoDe(discId, nodeId), t = on ? 'Favoritado. Toque para remover dos favoritos' : 'Favoritar este tópico';
+    return `<button type="button" class="fav-bt${on ? ' on' : ''}" aria-pressed="${on}" onclick="alternarFavorito('${discId}','${nodeId}')" title="${t}" aria-label="${t}"><span class="fav-ic" aria-hidden="true">🏅</span><span class="fav-t">${on ? 'Favoritado' : 'Favoritar'}</span></button>`;
+  }
+  function alternarFavorito(discId, nodeId) {
+    const f = favoritoDe(discId, nodeId);
+    if (f) {
+      if ((f.obs || '').trim() && !confirm('Remover este tópico dos favoritos? A observação escrita nele será apagada.')) return;
+      favoritos = favoritos.filter(x => x !== f);
+    } else {
+      if (!getNodeRef(discId, nodeId).node) return;
+      favoritos.push({ id: novoId(), discId, nodeId, obs: '', criadoEm: new Date().toISOString() });
+    }
+    salvarTudo();
+  }
+  function removerFavorito(id) {
+    const f = favPorId(id); if (!f) return;
+    if (!confirm(`Remover "${nomeSemNumero((getNodeRef(f.discId, f.nodeId).node || {}).nome || 'este tópico')}" do Caderno de Favoritos?${(f.obs || '').trim() ? ' A observação será apagada.' : ''}`)) return;
+    favoritos = favoritos.filter(x => x !== f); salvarTudo();
+  }
+  function moverFavorito(id, d) {
+    const i = favoritos.findIndex(x => String(x.id) === String(id)); if (i < 0) return;
+    const disc = favoritos[i].discId; let j = i + d;
+    while (j >= 0 && j < favoritos.length && favoritos[j].discId !== disc) j += d;
+    if (j < 0 || j >= favoritos.length) return;
+    [favoritos[i], favoritos[j]] = [favoritos[j], favoritos[i]]; salvarTudo();
+    const b = document.querySelector(`[data-fv="${id}"] [data-mv="${d}"]:not(:disabled)`) || document.querySelector(`[data-fv="${id}"] [data-mv]:not(:disabled)`); if (b) b.focus({ preventScroll: true });
+  }
+  let favTimer = null;
+  function salvarObsFavorito(id, valor) {
+    const f = favPorId(id); if (!f) return;
+    f.obs = valor; clearTimeout(favTimer);
+    favTimer = setTimeout(() => { if (!gravacaoBloqueada) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoAtual())); } catch (e) {} } }, 350);
+  }
+  function abrirFavoritoNoEdital(discId, nodeId) {
+    const { node } = getNodeRef(discId, nodeId); if (!node) return;
+    navigate('edital'); const b = document.getElementById('busca-edital'); if (b) { b.value = nomeSemNumero(node.nome); renderizarEdital(); }
+  }
+  let favMsg = null;
+  function agendarRevFavorito(ev, id) {
+    ev.preventDefault();
+    const f = favPorId(id); if (!f) return;
+    const form = ev.target, modo = form.querySelector('input[type=radio]:checked').value, data = form.querySelector('input[type=date]').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+    minhasRevisoes.push(normalizarRevisao({ discId: f.discId, nodeId: f.nodeId, tipo: modo === 'flashcards' ? 'Flashcards' : 'Questões', dataAgendada: data, status: 'programada', fav: modo }));
+    favMsg = { id: String(id), txt: `Revisão (${modo === 'flashcards' ? 'flashcards' : 'questões'}) agendada para ${formatarDataBR(data)}. Ela aparece em Pendências e Revisões como "Favorito 🏅".` };
+    salvarTudo();
+  }
+  function renderizarFavoritos() {
+    const el = document.getElementById('fav-corpo'); if (!el) return;
+    const total = favoritos.length;
+    document.getElementById('fav-sub').textContent = total ? `${total} ${total === 1 ? 'tópico favoritado' : 'tópicos favoritados'}, em uma pasta por disciplina. Aqui não há conta, nota nem ciclo: é só para anotar e revisar.` : 'Nenhum favorito ainda. No Edital Verticalizado ou no Cronograma, toque em "Favoritar 🏅" ao lado de um tópico.';
+    const amanha = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return isoLocal(d); })(), hoje = hojeISO();
+    const aberto = new Set([...el.querySelectorAll('details.fv-pasta[open]')].map(x => x.dataset.d));
+    const primeira = !el.dataset.pronto; el.dataset.pronto = '1';
+    el.innerHTML = meusDados.map(d => {
+      const lista = favoritos.filter(f => f.discId === d.id).filter(f => getNodeRef(f.discId, f.nodeId).node);
+      const cards = lista.map((f, k) => {
+        const { node } = getNodeRef(f.discId, f.nodeId), num = numeroEdital(node.nome), nm = esc(nomeSemNumero(node.nome));
+        const pend = minhasRevisoes.filter(r => r.fav && r.discId === f.discId && String(r.nodeId) === String(f.nodeId) && r.status !== 'concluida' && r.status !== 'ignorada').sort((a, b) => a.dataAgendada.localeCompare(b.dataAgendada));
+        const msg = favMsg && favMsg.id === String(f.id) ? `<p class="fv-rev" role="status"><b>${esc(favMsg.txt)}</b></p>` : '';
+        return `<article class="fv-it" data-fv="${f.id}"><div class="fv-top"><p class="fv-id"><span class="fv-num">${num ? esc(num) + '.' : ''}</span> ${nm}</p>
+          <div class="fv-bts"><button type="button" class="ms-bt ic" data-mv="-1" onclick="moverFavorito(${f.id}, -1)" aria-label="Subir ${nm}" ${k === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="ms-bt ic" data-mv="1" onclick="moverFavorito(${f.id}, 1)" aria-label="Descer ${nm}" ${k === lista.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="ms-bt" onclick="abrirFavoritoNoEdital('${f.discId}','${f.nodeId}')"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> Ver no Edital</button><button type="button" class="ms-bt perigo" onclick="removerFavorito(${f.id})" aria-label="Remover ${nm} dos favoritos"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover</button></div></div>
+          <label class="fv-lbl" for="fv-obs-${f.id}">Observações</label><textarea id="fv-obs-${f.id}" class="fv-obs" placeholder="O que você quer lembrar sobre este tópico" oninput="salvarObsFavorito(${f.id}, this.value)">${esc(f.obs || '')}</textarea>
+          ${pend.length ? `<p class="fv-rev">Revisão agendada: ${pend.map(r => `${formatarDataBR(r.dataAgendada)} · ${r.fav === 'flashcards' ? 'flashcards' : 'questões'}`).join('; ')}</p>` : ''}${msg}
+          <details class="fv-ag"><summary><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Agendar revisão</summary><form class="fv-ag-f" onsubmit="agendarRevFavorito(event, ${f.id})"><label><input type="radio" name="fv-modo-${f.id}" value="flashcards" checked> Flashcards</label><label><input type="radio" name="fv-modo-${f.id}" value="questoes"> Questões</label><input type="date" class="ms-campo" style="width:auto" min="${hoje}" value="${amanha}" aria-label="Data da revisão"><button type="submit" class="ms-bt pri">Agendar</button></form></details></article>`;
+      }).join('');
+      const abertaAgora = primeira ? lista.length > 0 : aberto.has(d.id);
+      return `<details class="fv-pasta" data-d="${d.id}"${abertaAgora ? ' open' : ''}><summary><span aria-hidden="true">📁</span> ${esc(d.nome)}<span class="fv-n">${lista.length}</span></summary>${lista.length ? `<div class="fv-lista">${cards}</div>` : '<p class="fv-vazio">Nenhum favorito nesta disciplina.</p>'}</details>`;
+    }).join('');
+    favMsg = null;
   }
   function renderizarCronograma() {
     const v = vocabCron(), vazio = !cronograma.dias.length;
@@ -4584,7 +4699,7 @@
       }
     }
     return `<article class="rv-card ${cls}">
-        <div class="rv-q"><span class="rv-quando">${quando}</span>${p ? `<span class="selo-pendencia">Pendência · faltam ${p.faltamMin} min</span>` : `<span class="rv-tipo">${esc(r.tipo)}</span>`}</div>
+        <div class="rv-q"><span class="rv-quando">${quando}</span>${p ? `<span class="selo-pendencia">Pendência · faltam ${p.faltamMin} min</span>` : `<span class="rv-tipo">${r.fav ? 'Favorito 🏅 · ' + esc(r.tipo) : esc(r.tipo)}</span>`}</div>
         <p class="rv-disc">${esc(disc ? disc.nome : '—')}</p>
         <p class="rv-top">${num ? `<span class="rv-num">${esc(num)}.</span> ` : ''}${esc(nome)}</p>
         ${marcasHTML(node)}${detalhe}
@@ -4622,7 +4737,7 @@
     r.status = 'concluida';
     r.concluidaEm = hojeISO();
     const prox = new Date(); prox.setDate(prox.getDate() + dias);
-    minhasRevisoes.push(normalizarRevisao({ discId: r.discId, nodeId: r.nodeId, tipo: r.tipo, dataAgendada: isoLocal(prox), status: 'programada' }));
+    minhasRevisoes.push(normalizarRevisao({ discId: r.discId, nodeId: r.nodeId, tipo: r.tipo, dataAgendada: isoLocal(prox), status: 'programada', ...(r.fav ? { fav: r.fav } : {}) }));
     salvarTudo();
   }
   // Pendência resolvida: sai da aba Pendências (não gera revisão seguinte)
