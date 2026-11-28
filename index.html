@@ -2191,7 +2191,7 @@
   let planoDia = {};
   let cadernoErros = [];
   let cronograma = { dias: [], diaAtual: 0, rodada: 1, historico: [] };
-  let preferencias = { duracaoPadrao: 50, alertaEliminacao: false };
+  let preferencias = { duracaoPadrao: 50 };
   let simulados = [];        // [{ id, rotulo, data, acertos: { idDisciplina: n } }]
   let planoAplicado = null;  // { versao, em, anterior }: para desfazer o plano estratégico
   let favoritos = [];        // [{ id, discId, nodeId, obs, criadoEm }]: Caderno de Favoritos (não entra em nenhuma conta)
@@ -2224,7 +2224,7 @@
     planoDia = p.planoDia || {};
     cadernoErros = p.cadernoErros || [];
     cronograma = p.cronograma || { dias: [], diaAtual: 0, rodada: 1, historico: [] };
-    preferencias = Object.assign({ duracaoPadrao: 50, alertaEliminacao: false }, p.preferencias || {});
+    preferencias = Object.assign({ duracaoPadrao: 50 }, p.preferencias || {});
     simulados = Array.isArray(p.simulados) ? p.simulados : [];
     favoritos = Array.isArray(p.favoritos) ? p.favoritos : [];
     planoAplicado = p.planoAplicado || null;
