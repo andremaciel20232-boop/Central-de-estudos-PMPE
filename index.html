@@ -437,6 +437,11 @@
     .fv-ag > summary { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; font-size: 13px; padding: 0 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); list-style: none; } .fv-ag > summary::-webkit-details-marker { display: none; }
     .fv-ag-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 8px; } .fv-ag-f label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13.5px; } .fv-ag-f input[type=radio] { width: 20px; height: 20px; accent-color: #10b981; }
     .fv-rev { font-size: 12.5px; color: var(--text-secondary); margin: 0; }
+    /* plano estratégico */
+    .pl-sec { border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); padding: 12px; display: grid; gap: 8px; min-width: 0; } .pl-sec h4 { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+    .pl-tab { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; } .pl-tab td:first-child { overflow-wrap: anywhere; } .pl-tab th:first-child { width: 40%; } .pl-tab th, .pl-tab td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border-color); vertical-align: top; } .pl-tab th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+    .pl-tab td.n, .pl-tab th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .pl-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
     .cr-hist { display: flex; gap: 8px; flex-wrap: wrap; } .cr-hist span { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); font-size: 13px; color: var(--text-secondary); } .cr-hist b { color: var(--text-primary); }
     /* Fase 2: tópico sugerido e previsão no seu ritmo */
     .cr-sug { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--ms-acento-t); margin-right: 4px; white-space: nowrap; }
@@ -1121,6 +1126,7 @@
           </div>
           <div class="cr-acoes">
             <button type="button" id="cron-btn-montar" onclick="abrirMontarCiclo()" class="mc-btn"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Montar ciclo</button>
+            <button type="button" id="cron-btn-plano" onclick="abrirModalPlano()" class="mc-btn"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Plano estratégico</button>
             <button type="button" id="cron-btn-editar" onclick="alternarEdicaoCron()" class="mc-btn" aria-pressed="false"><i class="fa-solid fa-pen" aria-hidden="true"></i> <span>Editar ciclo</span></button>
             <button type="button" id="cron-btn-pular-b" onclick="pularDia()" class="mc-btn"><i class="fa-solid fa-forward-step" aria-hidden="true"></i> <span id="cron-btn-pular">Pular dia atual</span></button>
             <button type="button" id="cron-btn-novo-b" onclick="adicionarDia()" class="mc-btn pri hidden"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span id="cron-btn-novo">Novo dia</span></button>
@@ -1640,6 +1646,16 @@
     </div>
   </div>
 
+  <div id="modal-plano" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="plano-tit-modal">
+    <div class="bg-panel w-full max-w-2xl rounded-2xl border border-theme shadow-2xl overflow-hidden" style="max-height:92vh;display:flex;flex-direction:column">
+      <div class="p-5 border-b border-theme flex justify-between items-center bg-card">
+        <h3 class="font-bold text-base flex items-center gap-2" id="plano-tit-modal"><i class="fa-solid fa-bullseye text-brand" aria-hidden="true"></i> Plano estratégico</h3>
+        <button type="button" onclick="fecharModalPlano()" class="text-sec hover:text-main" aria-label="Fechar" style="min-width:44px;min-height:44px;display:grid;place-items:center;margin:-8px -8px -8px 0"><i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i></button>
+      </div>
+      <div class="p-5 space-y-4 pl-corpo" id="plano-modal-corpo" style="overflow-y:auto"></div>
+    </div>
+  </div>
+
   <!-- ================= MODAL: BACKUP ================= -->
   <div id="modal-backup" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center backdrop-blur-sm p-4">
     <div class="bg-panel w-full max-w-md rounded-2xl border border-theme shadow-2xl overflow-hidden">
@@ -2114,6 +2130,7 @@
   let cadernoErros = [];
   let cronograma = { dias: [], diaAtual: 0, rodada: 1, historico: [] };
   let preferencias = { duracaoPadrao: 50 };
+  let planoAplicado = null;  // { versao, em, anterior }: para desfazer o plano estratégico
   let favoritos = [];        // [{ id, discId, nodeId, obs, criadoEm }]: Caderno de Favoritos (não entra em nenhuma conta)
   let expandedNodes = new Set();
 
@@ -2146,6 +2163,7 @@
     cronograma = p.cronograma || { dias: [], diaAtual: 0, rodada: 1, historico: [] };
     preferencias = Object.assign({ duracaoPadrao: 50 }, p.preferencias || {});
     favoritos = Array.isArray(p.favoritos) ? p.favoritos : [];
+    planoAplicado = p.planoAplicado || null;
     versaoDados = Number(p.versaoDados) || 1;
     migracaoEtapa3 = p.migracaoEtapa3 || null;
     if (versaoDados >= VERSAO_DADOS) recalcularTemposDosRegistros();
@@ -2154,7 +2172,7 @@
     return {
       dados: meusDados, revisoes: minhasRevisoes, registrosEstudo, historicoDiario,
       lembretes, planoDia, cadernoErros, cronograma, preferencias,
-      versaoDados, ...(migracaoEtapa3 ? { migracaoEtapa3 } : {}), ...(favoritos.length ? { favoritos } : {})
+      versaoDados, ...(migracaoEtapa3 ? { migracaoEtapa3 } : {}), ...(favoritos.length ? { favoritos } : {}), ...(planoAplicado ? { planoAplicado } : {})
     };
   }
 
@@ -2772,6 +2790,7 @@
   function definirCampoNo(discId, nodeId, campo, valor) {
     const { node } = getNodeRef(discId, nodeId);
     if (!node) return;
+    if (campo === 'peso' && (node.peso || '') !== valor && !confirmarMarcaPlano(discId, nodeId, 'peso')) return;
     node[campo] = valor;
     salvarTudo();
   }
@@ -2779,6 +2798,7 @@
   function alternarEstrela(discId, nodeId) {
     const { node } = getNodeRef(discId, nodeId);
     if (!node) return;
+    if (!confirmarMarcaPlano(discId, nodeId, 'aocp')) return;
     node.aocp = node.aocp ? '' : 'prioridade';
     salvarTudo();
   }
@@ -2786,6 +2806,7 @@
     const { node } = getNodeRef(discId, nodeId);
     if (!node) return;
     const ordem = ['', 'baixo', 'medio', 'alto'];
+    if (!confirmarMarcaPlano(discId, nodeId, 'peso')) return;
     node.peso = ordem[(ordem.indexOf(node.peso || '') + 1) % ordem.length];
     salvarTudo();
   }
@@ -3405,6 +3426,102 @@
       return `<details class="fv-pasta" data-d="${d.id}"${abertaAgora ? ' open' : ''}><summary><span aria-hidden="true">📁</span> ${esc(d.nome)}<span class="fv-n">${lista.length}</span></summary>${lista.length ? `<div class="fv-lista">${cards}</div>` : '<p class="fv-vazio">Nenhum favorito nesta disciplina.</p>'}</details>`;
     }).join('');
     favMsg = null;
+  }
+  // =====================================================================
+  // Plano estratégico (Soldado PMPE): estrelas e pesos dos tópicos a partir da incidência das questões do Instituto AOCP
+  // (cadernos de 2018 a 2026) e da prova de 2023, mais as novidades do edital de 2026.
+  // Só preenche o que estiver vazio nos tópicos; não mexe em horas, ciclo, tempos, diagnósticos nem registros. Faz backup antes e pode ser desfeito.
+  // Chaves = número do tópico no edital (só as folhas).
+  // =====================================================================
+  const PLANO_PMPE = {
+    versao: 1,
+    pesos: {
+      portugues: { alto: ['1', '2', '4', '8', '9', '10', '11', '13', '14', '15', '18'], medio: ['3', '5', '6', '7', '12', '16', '17'], baixo: [] },
+      historia_pe: { alto: ['1', '4', '5.1', '5.2', '5.3', '5.4', '5.5', '5.6', '5.7'], medio: ['6', '7'], baixo: ['2', '3', '8'] },
+      raciocinio: { alto: ['1', '2', '3'], medio: ['4'], baixo: [] },
+      informatica: { alto: ['1', '2', '5', '6', '7'], medio: ['3', '4'], baixo: [] },
+      constitucional: { alto: ['2', '3', '4'], medio: ['1', '5'], baixo: ['6'] },
+      direitos_humanos: { alto: ['6', '7', '9'], medio: ['1', '2', '3', '4', '5', '8', '11', '12', '13', '14', '15', '16'], baixo: ['10'] }
+    },
+    // novidades do edital de 2026 e os assuntos mais cobrados
+    estrelas: { portugues: ['3', '4'], informatica: ['6'], constitucional: ['2'], direitos_humanos: ['6', '9', '15', '16'] }
+  };
+  function folhasDaDisciplina(disc) { const l = []; percorrerNos(disc.topicos, n => { if (!(n.children && n.children.length)) l.push(n); }); return l; }
+  function planoPreview() {
+    return meusDados.map(d => {
+      const porNum = {}; folhasDaDisciplina(d).forEach(n => { porNum[numeroEdital(n.nome)] = n; });
+      const r = { id: d.id, nome: d.nome, estrelas: 0, pesos: 0, jaTinham: 0, faltam: [], alvos: [] };
+      Object.entries(PLANO_PMPE.pesos[d.id] || {}).forEach(([nivel, nums]) => nums.forEach(num => {
+        const n = porNum[num]; if (!n) { r.faltam.push(num); return; }
+        r.alvos.push({ n, peso: nivel }); if (!n.peso) r.pesos++; else r.jaTinham++;
+      }));
+      (PLANO_PMPE.estrelas[d.id] || []).forEach(num => {
+        const n = porNum[num]; if (!n) { if (!r.faltam.includes(num)) r.faltam.push(num); return; }
+        r.alvos.push({ n, estrela: true }); if (!n.aocp) r.estrelas++;
+      });
+      return r;
+    });
+  }
+  // Com o plano estratégico aplicado, mexer em estrela ou peso de qualquer tópico pede confirmação (nada fica travado).
+  function noDoPlano(discId, node) {
+    const num = numeroEdital(node.nome), p = PLANO_PMPE.pesos[discId] || {};
+    return Object.values(p).some(l => l.includes(num)) || (PLANO_PMPE.estrelas[discId] || []).includes(num);
+  }
+  function confirmarMarcaPlano(discId, nodeId, campo) {
+    if (!planoAplicado) return true;
+    const { node } = getNodeRef(discId, nodeId); if (!node) return true;
+    const o = campo === 'aocp' ? 'a estrela' : 'o peso';
+    return confirm(noDoPlano(discId, node)
+      ? `Este tópico faz parte do plano estratégico. Alterar ${o} muda a ordem sugerida e os pesos que o plano definiu.\n\nAlterar mesmo?`
+      : `O plano estratégico está ativo. Marcar ${o} neste tópico, que está fora do plano, pode mudar a ordem de prioridade já definida e as sugestões de tópico.\n\nAlterar mesmo?`);
+  }
+  function abrirModalPlano() {
+    document.getElementById('modal-plano').classList.remove('hidden');
+    renderizarModalPlano();
+    const b = document.querySelector('#plano-modal-corpo button'); if (b) b.focus();
+  }
+  function fecharModalPlano() { document.getElementById('modal-plano').classList.add('hidden'); const b = document.getElementById('cron-btn-plano'); if (b) b.focus({ preventScroll: true }); }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !document.getElementById('modal-plano').classList.contains('hidden')) fecharModalPlano(); });
+  function renderizarModalPlano(msg) {
+    const el = document.getElementById('plano-modal-corpo');
+    if (planoAplicado) {
+      const n = planoAplicado.anterior.nos.length, quando = new Date(planoAplicado.em).toLocaleString('pt-BR');
+      el.innerHTML = `${msg ? `<div class="mc-aviso ok" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>${esc(msg)}</span></div>` : ''}
+        <div class="pl-sec"><h4>Plano aplicado em ${esc(quando)}</h4><p class="text-sm text-sec">Foram preenchidos ${n} campos de tópicos (estrela e peso). Horas, ciclo, tempos, diagnósticos e registros não foram alterados.</p>
+        <p class="text-sm text-sec"><b>Desfazer</b> devolve esses campos ao que eram antes. Alterações que você fez depois nesses mesmos campos serão perdidas.</p></div>
+        <div class="pl-acoes"><button type="button" class="ms-bt" onclick="fecharModalPlano()">Fechar</button><button type="button" class="ms-bt perigo" onclick="desfazerPlano()"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Desfazer o plano</button></div>`;
+      return;
+    }
+    const pv = planoPreview(), totalEst = pv.reduce((a, r) => a + r.estrelas, 0), totalPesos = pv.reduce((a, r) => a + r.pesos, 0), totalFaltam = pv.reduce((a, r) => a + r.faltam.length, 0);
+    el.innerHTML = `<p class="text-sm text-sec">Aplica a estratégia da análise do edital de 2026: o que atacar primeiro, com base nas questões do Instituto AOCP (cadernos de 2018 a 2026), na prova de 2023 e nas novidades do edital. <b>Só preenche o que estiver vazio nos tópicos</b>; nada do que você já marcou é sobrescrito. Antes de aplicar, é baixada uma cópia de segurança.</p>
+      <div class="pl-sec"><h4>Edital: tópicos marcados</h4>
+        <table class="pl-tab"><thead><tr><th>Disciplina</th><th class="n">Estrelas</th><th class="n">Pesos</th><th class="n" title="Tópicos que já tinham peso">Já tinham</th></tr></thead><tbody>${pv.map(r => `<tr><td>${esc(r.nome)}</td><td class="n">${r.estrelas}</td><td class="n">${r.pesos}</td><td class="n">${r.jaTinham}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${totalEst}</b></td><td class="n"><b>${totalPesos}</b></td><td class="n"><b>${pv.reduce((a, r) => a + r.jaTinham, 0)}</b></td></tr></tbody></table>
+        <p class="text-[12px] text-sec">Peso alto, médio ou baixo conforme a presença do assunto nas questões da AOCP e na prova de 2023. Estrela nas novidades do edital (Estatuto da Juventude, Estatuto da Pessoa Idosa, relações semânticas, figuras de linguagem, Windows 11) e nos assuntos mais cobrados (ECA, Maria da Penha, direitos e garantias fundamentais).${totalFaltam ? ` <b>${totalFaltam} ${totalFaltam === 1 ? 'tópico do plano não foi encontrado' : 'tópicos do plano não foram encontrados'} no seu edital e ${totalFaltam === 1 ? 'será ignorado' : 'serão ignorados'}.</b>` : ''}</p></div>
+      <div class="pl-acoes"><button type="button" class="ms-bt" onclick="fecharModalPlano()">Cancelar</button><button type="button" class="ms-bt pri" id="plano-aplicar" onclick="aplicarPlano()"><i class="fa-solid fa-download" aria-hidden="true"></i> Fazer backup e aplicar</button></div>
+      <p class="sm-erro" id="plano-erro" role="alert"></p>`;
+  }
+  async function aplicarPlano() {
+    if (planoAplicado) return;
+    const botao = document.getElementById('plano-aplicar'), erro = document.getElementById('plano-erro');
+    if (botao) botao.disabled = true;
+    try { await exportarBackup('_antes_do_plano'); }
+    catch (e) { if (erro) erro.textContent = 'Não foi possível baixar a cópia de segurança. Nada foi alterado.'; if (botao) botao.disabled = false; return; }
+    const ant = { nos: [] };
+    planoPreview().forEach(r => r.alvos.forEach(({ n, peso, estrela }) => {
+      const reg = (campo, valor) => { ant.nos.push([r.id, n.id, campo, n[campo] || '']); n[campo] = valor; };
+      if (peso && !n.peso) reg('peso', peso);
+      if (estrela && !n.aocp) reg('aocp', 'prioridade');
+    }));
+    planoAplicado = { versao: PLANO_PMPE.versao, em: new Date().toISOString(), anterior: ant };
+    salvarTudo();
+    renderizarModalPlano('Plano aplicado. Veja o Edital e a sugestão de tópicos no Cronograma.');
+  }
+  function desfazerPlano() {
+    if (!planoAplicado) return;
+    if (!confirm('Desfazer o plano estratégico? Os campos preenchidos por ele voltam ao que eram antes.')) return;
+    planoAplicado.anterior.nos.forEach(([discId, nodeId, campo, antes]) => { const { node } = getNodeRef(discId, nodeId); if (node) node[campo] = antes; });
+    planoAplicado = null;
+    salvarTudo(); renderizarModalPlano();
   }
   function renderizarCronograma() {
     const v = vocabCron(), vazio = !cronograma.dias.length;
