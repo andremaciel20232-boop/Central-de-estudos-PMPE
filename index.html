@@ -3269,7 +3269,7 @@
     const planTot = R.H * 60, planoDia = planTot / diasRest, realTot = ritmo * diasRest, razao = ritmo / planoDia;
     const minFecha = R.c.todas && Number.isFinite(R.fecha) ? R.fecha * R.c.cicloMin : Infinity;
     const diasFecha = ritmo > 0 && Number.isFinite(minFecha) ? Math.ceil(minFecha / ritmo) : Infinity;
-    return { jan, ritmo, planoDia, planTot, realTot, diasRest, revIni: R.revIni, final: p.revisaoFinal ? 'a revisão final' : 'a prova', concluido: R.fecha === 0,
+    return { jan, ritmo, planoDia, planTot, realTot, diasRest, revIni: R.revIni, final: mcRevDias(p) > 0 ? 'a revisão final' : 'a prova', concluido: R.fecha === 0,
       fechaReal: diasFecha <= diasRest ? mcAdd(hoje, diasFecha) : null, fechaPlano: R.dataFecha,
       estado: razao >= 1.05 ? 'ok' : razao >= 0.9 ? 'ritmo' : 'ruim', porDia: Math.max(0, Math.ceil((planTot - realTot) / diasRest)) };
   }
@@ -3338,13 +3338,18 @@
   const mcMin = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2, '0') : ''}` : `${r} min`; };
 
   function planoPadrao() {
-    return { questoes: {}, horasSemana: [0, 3, 3, 3, 3, 3, 3], inicio: null, fim: MC_DATA_PROVA, revisaoFinal: true, descanso: [], garantir: true, tempoTopico: 60,
+    return { questoes: {}, horasSemana: [0, 3, 3, 3, 3, 3, 3], inicio: null, fim: MC_DATA_PROVA, revisaoFinal: true, revisaoDias: 3, descanso: [], garantir: true, tempoTopico: 60,
       ajustes: {}, letrasModo: 'auto', letrasFixo: 3, bloco: null, outro: 50 };
   }
   // completa o rascunho no próprio objeto (sem trocar a referência)
   function planoAtual() {
     if (!cronograma.plano || typeof cronograma.plano !== 'object') cronograma.plano = planoPadrao();
     const p = cronograma.plano, pad = planoPadrao();
+    if (!('revisaoDias' in p)) {
+      // plano salvo antes dos dias de revisão final: "sim" era a última semana (7 dias) e "não" era 0; nada muda para quem já usa
+      try { if (!localStorage.getItem(BACKUP_PRE_REVDIAS_KEY) && localStorage.getItem(STORAGE_KEY)) localStorage.setItem(BACKUP_PRE_REVDIAS_KEY, localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+      p.revisaoDias = p.revisaoFinal === false ? 0 : 7;
+    }
     for (const k of Object.keys(pad)) if (!(k in p)) p[k] = pad[k];
     if (!Array.isArray(p.horasSemana) || p.horasSemana.length !== 7) p.horasSemana = pad.horasSemana;
     if (!Array.isArray(p.descanso)) p.descanso = [];
@@ -3355,6 +3360,9 @@
   }
   // rascunho: grava sem redesenhar a plataforma inteira
   function salvarPlano() { if (!gravacaoBloqueada) localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoAtual())); }
+  // dias reservados para a revisão final (0 a 14), fora do ciclo; plano antigo: sim = 7 dias, não = 0
+  const BACKUP_PRE_REVDIAS_KEY = 'central_backup_pre_revisaodias';
+  const mcRevDias = p => Number.isFinite(p.revisaoDias) ? Math.max(0, Math.min(14, Math.round(p.revisaoDias))) : (p.revisaoFinal === false ? 0 : 7);
   function mcInicio(p) { const h = hojeISO(); return p.inicio && p.inicio > h ? p.inicio : h; }
   function mcDisciplinas(p) {
     return meusDados.map((d, i) => {
@@ -3371,7 +3379,7 @@
     return { nec: Math.min(2, Math.max(0.5, soma / pend.length)), pend: pend.length };   // limitada entre 0,5 e 2
   }
   function mcDiasDeEstudo(p) {
-    const ini = mcInicio(p), fim = p.fim || MC_DATA_PROVA, revIni = p.revisaoFinal ? mcAdd(fim, -7) : fim, desc = new Set(p.descanso), dias = [];
+    const ini = mcInicio(p), fim = p.fim || MC_DATA_PROVA, revIni = mcRevDias(p) > 0 ? mcAdd(fim, -mcRevDias(p)) : fim, desc = new Set(p.descanso), dias = [];
     for (let s = ini; s < fim; s = mcAdd(s, 1)) {
       if (s >= revIni || desc.has(s)) continue;
       const h = p.horasSemana[mcS2d(s).getDay()] || 0;
@@ -3487,7 +3495,7 @@
       let cls = 'mc-dia', rot = '', clic = false;
       if (!dentro) cls += ' fora';
       else if (s === R.fim) { cls += ' prova'; rot = ', dia da prova'; }
-      else if (R.p.revisaoFinal && s >= R.revIni) { cls += ' rev'; rot = ', revisão final'; }
+      else if (mcRevDias(R.p) > 0 && s >= R.revIni) { cls += ' rev'; rot = ', revisão final'; }
       else if (desc.has(s)) { cls += ' desc'; rot = ', descanso (toque para tirar)'; clic = true; }
       else if (!R.p.horasSemana[new Date(y, m - 1, d).getDay()]) { cls += ' folga'; rot = ', folga fixa'; }
       else { rot = ', estudo (toque para marcar descanso)'; clic = true; }
@@ -3497,11 +3505,11 @@
     const ant = mcUI.mes > R.ini.slice(0, 7), prox = mcUI.mes < R.fim.slice(0, 7);
     return `<div class="mc-cal"><div class="mc-cal-cab"><button type="button" class="mc-passo" data-mc="mes" data-k="m" data-d="-1" aria-label="Mês anterior" ${ant ? '' : 'disabled'}>‹</button><b aria-live="polite">${MC_MESES[m - 1]} ${y}</b><button type="button" class="mc-passo" data-mc="mes" data-k="m" data-d="1" aria-label="Próximo mês" ${prox ? '' : 'disabled'}>›</button></div>
       <div class="mc-cal-g" role="group" aria-label="Dias de ${MC_MESES[m - 1]}">${MC_DSEM.map(x => `<span class="ds" aria-hidden="true">${x[0]}</span>`).join('')}${cel.join('')}</div>
-      <div class="mc-leg"><span><i></i>Estudo</span><span><i class="folga"></i>Folga fixa</span><span><i class="desc"></i>Descanso marcado</span>${R.p.revisaoFinal ? '<span><i class="rev"></i>Revisão final</span>' : ''}<span><i class="prova"></i>Prova</span></div></div>`;
+      <div class="mc-leg"><span><i></i>Estudo</span><span><i class="folga"></i>Folga fixa</span><span><i class="desc"></i>Descanso marcado</span>${mcRevDias(R.p) > 0 ? '<span><i class="rev"></i>Revisão final</span>' : ''}<span><i class="prova"></i>Prova</span></div></div>`;
   }
   function mcSecPeriodo(R) {
     return `<div class="mc-datas"><label>Começa em<input type="date" value="${R.ini}" min="${hojeISO()}" data-mcch="inicio"></label><label>Prova em<input type="date" value="${R.fim}" min="${R.ini}" data-mcch="fim"></label></div>
-      <label class="mc-chk"><input type="checkbox" ${R.p.revisaoFinal ? 'checked' : ''} data-mcch="rev"><span>Reservar a última semana para revisão geral<small>${R.p.revisaoFinal ? `De ${mcBRc(R.revIni)} a ${mcBRc(mcAdd(R.fim, -1))}, fora do ciclo.` : 'Desligado: o ciclo vai até a véspera da prova.'}</small></span></label>
+      <div class="mc-linha"><span class="mc-pil">Dias de revisão final</span>${mcStp('rv', 'x', mcRevDias(R.p) + (mcRevDias(R.p) === 1 ? ' dia' : ' dias'), 'dias de revisão final', mcRevDias(R.p) <= 0)}<small class="text-sec" style="flex:1 1 220px">${mcRevDias(R.p) > 0 ? `De ${mcBRc(R.revIni)} a ${mcBRc(mcAdd(R.fim, -1))}, fora do ciclo.` : '0: o ciclo vai até a véspera da prova.'}</small></div>
       ${mcCalendario(R)}
       <div class="mc-pilulas"><span class="mc-pil"><b>${R.dias.length}</b> dias de estudo</span><span class="mc-pil"><b>${mcH(R.H)} h</b> disponíveis</span><span class="mc-pil"><b>${R.p.descanso.filter(s => s >= R.ini && s < R.fim).length}</b> descansos marcados</span></div>`;
   }
@@ -3526,7 +3534,7 @@
       + `<button type="button" class="mc-opc" data-mc="bloco" data-k="outro" aria-pressed="${outro}">Outro</button>${outro ? `<input class="mc-outro" type="number" min="15" max="180" step="5" value="${R.bloco}" data-mcch="outro" aria-label="Minutos do bloco"> <span>min</span>` : ''}`;
     const aviso = !R.H ? '<div class="mc-aviso ruim">Sem horas de estudo no período. Ajuste as horas por dia ou as datas.</div>'
       : !c.todas ? `<div class="mc-aviso ruim">Com ${R.bloco} min e ${c.L} letras, nem todas as disciplinas entram em cada ciclo. Use um bloco menor ou mais letras.</div>`
-      : R.cabe ? `<div class="mc-aviso ok">Fecha o edital no <b>ciclo ${R.fecha}</b> (≈ ${mcBR(R.dataFecha)}) e ainda sobram <b>${c.nCiclos - R.fecha} ciclos</b> para revisar${R.p.revisaoFinal ? ` antes de ${mcBRc(R.revIni)}` : ''}.</div>`
+      : R.cabe ? `<div class="mc-aviso ok">Fecha o edital no <b>ciclo ${R.fecha}</b> (≈ ${mcBR(R.dataFecha)}) e ainda sobram <b>${c.nCiclos - R.fecha} ciclos</b> para revisar${mcRevDias(R.p) > 0 ? ` antes de ${mcBRc(R.revIni)}` : ''}.</div>`
       : `<div class="mc-aviso ruim">Com bloco de ${R.bloco} min o edital <b>não fecha</b> até a prova: precisaria de ${R.fecha} ciclos e cabem ${c.nCiclos}.${R.bs.ok && R.bs.b !== R.bloco ? ` O bloco sugerido (${sug} min) fecha.` : ' Aumente as horas ou o período.'}</div>`;
     const fita = `<div class="mc-fita" aria-label="Fila de blocos por letra">${c.letras.map((l, i) => `<div class="mc-letra"><b aria-label="Letra ${letraDoIndice(i)}">${letraDoIndice(i)}</b><div class="mc-blocos">${l.map(k => `<span class="mc-bl" style="--c:${R.discs[k].cor}">${esc(R.discs[k].curto)}<small>${R.bloco} min</small></span>`).join('')}</div><span>${mcMin(l.length * R.bloco)}</span></div>`).join('')}</div>`;
     const tab = `<div class="mc-rt"><div class="mc-rt-l cab" aria-hidden="true"><span>Disciplina</span><span class="v">Blocos</span><span class="v so-g">Por ciclo</span><span class="v">Até a prova</span><span class="v so-g">Voltas</span></div>${R.discs.map((d, i) => { const tot = c.slots[i] * R.bloco * c.nCiclos / 60, need = R.hs.info[i].need, v = need ? tot / need : 0;
@@ -3587,6 +3595,7 @@
     if (a === 'mes') { const [y, m] = mcUI.mes.split('-').map(Number), x = new Date(y, m - 1 + d, 1); mcUI.mes = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; renderizarMontarCiclo(); return; }
     if (a === 'q' || a === 'p') { const ds = mcDisciplinas(p), di = ds.find(x => x.id === k); if (!di) return; const q = { q: di.q, p: di.p }; if (a === 'q') q.q = Math.max(0, Math.min(200, q.q + d)); else q.p = Math.max(1, Math.min(10, q.p + d)); p.questoes[k] = q; }
     else if (a === 'h') p.horasSemana[+k] = Math.max(0, Math.min(16, (p.horasSemana[+k] || 0) + d * 0.5));
+    else if (a === 'rv') { p.revisaoDias = Math.max(0, Math.min(14, mcRevDias(p) + d)); p.revisaoFinal = p.revisaoDias > 0; }
     else if (a === 'tt') p.tempoTopico = Math.max(15, Math.min(240, p.tempoTopico + d * 15));
     else if (a === 'd') { const R = R0(), i = R.discs.findIndex(x => x.id === k); if (i < 0) return; p.ajustes[k] = Math.max(0, R.horas[i] + d * 0.5); }
     else if (a === 'restaurar') p.ajustes = {};
@@ -3610,7 +3619,6 @@
     const a = i.dataset.mcch, p = planoAtual();
     if (a === 'inicio') { if (i.value) { p.inicio = i.value; if (p.fim <= p.inicio) p.fim = mcAdd(p.inicio, 1); mcUI.mes = mcInicio(p).slice(0, 7); } }
     else if (a === 'fim') { if (i.value && i.value > mcInicio(p)) p.fim = i.value; }
-    else if (a === 'rev') p.revisaoFinal = i.checked;
     else if (a === 'gar') { p.garantir = i.checked; p.ajustes = {}; }
     else if (a === 'outro') { const n = parseInt(i.value, 10); if (n > 0) p.outro = Math.max(15, Math.min(180, n)); }
     else return;
