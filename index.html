@@ -632,7 +632,7 @@
     .sel-filtros { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border-color); }
     .sel-filtro { height: 26px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--border-color); background: var(--bg-card); font-size: 11px; font-weight: 600; color: var(--text-secondary); display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
     .sel-filtro[aria-pressed="true"] { background: var(--btn-iniciar-bg); border-color: var(--btn-iniciar-bg); color: var(--btn-iniciar-fg); }
-    .sel-itens { padding: 6px; display: grid; gap: 2px; overflow: auto; min-height: 120px; align-content: start; }
+    .sel-itens { padding: 6px; display: grid; gap: 2px; overflow: auto; min-height: 120px; align-content: start; grid-auto-rows: min-content; }
     .sel-item { display: grid; grid-template-columns: 16px 34px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; color: var(--text-primary); }
     .sel-item:hover, .sel-item:focus-visible { background: var(--bg-hover); } .sel-item.sel { background: var(--sel-fundo); }
     .sel-item .ok { color: var(--t-foco, var(--brand)); opacity: 0; } .sel-item.sel .ok { opacity: 1; }
